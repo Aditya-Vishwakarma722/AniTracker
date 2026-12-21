@@ -52,6 +52,20 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(404).body(response);
     }
 
+    // Duplicate resource: Conflicting unique values (e.g., email, username, or duplicate library entry) return 409 Conflict.
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateResourceException(
+            DuplicateResourceException exception) {
+
+        ErrorResponse response = new ErrorResponse(
+                409,
+                exception.getMessage(),
+                null
+        );
+
+        return ResponseEntity.status(409).body(response);
+    }
+
 
 
 
