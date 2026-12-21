@@ -40,8 +40,7 @@ class MediaIntegrationTest {
                 {
                     "name": "Integration Test Anime",
                     "description": "Created during an integration test",
-                    "type": "ANIME",
-                    "status": "COMPLETED"
+                    "type": "ANIME"
                 }
                 """;
 
@@ -59,7 +58,6 @@ class MediaIntegrationTest {
         assertNotNull(response.getId());
         assertEquals("Integration Test Anime", response.getName());
         assertEquals("ANIME", response.getType().name());
-        assertEquals("COMPLETED", response.getStatus().name());
 
         try {
             Media savedMedia = mediaRepository.findById(response.getId())
@@ -80,8 +78,7 @@ class MediaIntegrationTest {
             {
                 "name": "Integration Test Anime",
                 "description": "Created during an integration test",
-                "type": "ANIME",
-                "status": "COMPLETED"
+                "type": "ANIME"
             }
             """;
 
@@ -117,8 +114,7 @@ class MediaIntegrationTest {
             {
                 "name": "Find By ID Anime",
                 "description": "Testing retrieval by ID",
-                "type": "ANIME",
-                "status": "COMPLETED"
+                "type": "ANIME"
             }
             """;
 
@@ -154,8 +150,7 @@ class MediaIntegrationTest {
             {
                 "name": "Anime Before Update",
                 "description": "Original description",
-                "type": "ANIME",
-                "status": "COMPLETED"
+                "type": "ANIME"
             }
             """;
 
@@ -175,8 +170,7 @@ class MediaIntegrationTest {
                 {
                     "name": "Anime After Update",
                     "description": "Updated description",
-                    "type": "ANIME",
-                    "status": "COMPLETED"
+                    "type": "ANIME"
                 }
                 """;
 
@@ -208,8 +202,7 @@ class MediaIntegrationTest {
             {
                 "name": "Anime To Delete",
                 "description": "Testing deletion",
-                "type": "ANIME",
-                "status": "COMPLETED"
+                "type": "ANIME"
             }
             """;
 
@@ -254,8 +247,7 @@ class MediaIntegrationTest {
         String requestBody = """
             {
                 "description": "Test description",
-                "type": "ANIME",
-                "status": "WATCHING"
+                "type": "ANIME"
             }
             """;
 
@@ -271,8 +263,7 @@ class MediaIntegrationTest {
             {
                 "name": "   ",
                 "description": "Test description",
-                "type": "ANIME",
-                "status": "WATCHING"
+                "type": "ANIME"
             }
             """;
 
@@ -288,8 +279,7 @@ class MediaIntegrationTest {
             {
                 "name": "Invalid Enum Test",
                 "description": "Test description",
-                "type": "NOT_A_REAL_TYPE",
-                "status": "WATCHING"
+                "type": "NOT_A_REAL_TYPE"
             }
             """;
 
@@ -307,8 +297,7 @@ class MediaIntegrationTest {
         {
             "name": "Updated Test",
             "description": "Updated description",
-            "type": "ANIME",
-            "status": "IN_PROGRESS"
+            "type": "ANIME"
         }
         """;
 

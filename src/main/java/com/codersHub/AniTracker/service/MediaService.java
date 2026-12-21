@@ -43,9 +43,16 @@ public class MediaService {
                 );
 
         existingMedia.setName(media.getName());
+        existingMedia.setAlternativeTitles(media.getAlternativeTitles());
         existingMedia.setDescription(media.getDescription());
         existingMedia.setType(media.getType());
-        existingMedia.setStatus(media.getStatus());
+        existingMedia.setGenres(media.getGenres());
+        existingMedia.setReleaseDate(media.getReleaseDate());
+        existingMedia.setReleaseYear(media.getReleaseYear());
+        existingMedia.setTotalEpisodes(media.getTotalEpisodes());
+        existingMedia.setTotalSeasons(media.getTotalSeasons());
+        existingMedia.setRuntimeMinutes(media.getRuntimeMinutes());
+        existingMedia.setWatchPlatforms(media.getWatchPlatforms());
 
         return mediaRepository.save(existingMedia);
     }

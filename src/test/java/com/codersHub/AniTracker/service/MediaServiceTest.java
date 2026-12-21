@@ -1,7 +1,7 @@
 package com.codersHub.AniTracker.service;
 import com.codersHub.AniTracker.entity.Media;
-import com.codersHub.AniTracker.entity.MediaStatus;
 import com.codersHub.AniTracker.entity.MediaType;
+import com.codersHub.AniTracker.entity.WatchPlatform;
 import com.codersHub.AniTracker.exception.ResourceNotFoundException;
 import com.codersHub.AniTracker.repository.MediaRepository;
 import org.junit.jupiter.api.Test;
@@ -10,6 +10,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -104,13 +105,21 @@ class MediaServiceTest {
         existingMedia.setName("One Piece");
         existingMedia.setDescription("Original description");
         existingMedia.setType(MediaType.ANIME);
-        existingMedia.setStatus(MediaStatus.PLANNED);
 
         Media updatedMedia = new Media();
         updatedMedia.setName("One Piece");
+        updatedMedia.setAlternativeTitles(List.of("Wan Pisu"));
         updatedMedia.setDescription("Updated description");
         updatedMedia.setType(MediaType.ANIME);
-        updatedMedia.setStatus(MediaStatus.COMPLETED);
+        updatedMedia.setGenres(List.of("Action", "Adventure"));
+        updatedMedia.setReleaseDate(LocalDate.of(1999, 10, 20));
+        updatedMedia.setReleaseYear(1999);
+        updatedMedia.setTotalEpisodes(1100);
+        updatedMedia.setTotalSeasons(20);
+        updatedMedia.setRuntimeMinutes(24);
+        updatedMedia.setWatchPlatforms(List.of(
+                new WatchPlatform("Crunchyroll", "https://www.crunchyroll.com")
+        ));
 
         when(mediaRepository.findById(id))
                 .thenReturn(java.util.Optional.of(existingMedia));
@@ -121,9 +130,17 @@ class MediaServiceTest {
         Media result = mediaService.updateMedia(id, updatedMedia);
 
         assertEquals("One Piece", result.getName());
+        assertEquals(List.of("Wan Pisu"), result.getAlternativeTitles());
         assertEquals("Updated description", result.getDescription());
         assertEquals(MediaType.ANIME, result.getType());
-        assertEquals(MediaStatus.COMPLETED, result.getStatus());
+        assertEquals(List.of("Action", "Adventure"), result.getGenres());
+        assertEquals(LocalDate.of(1999, 10, 20), result.getReleaseDate());
+        assertEquals(1999, result.getReleaseYear());
+        assertEquals(1100, result.getTotalEpisodes());
+        assertEquals(20, result.getTotalSeasons());
+        assertEquals(24, result.getRuntimeMinutes());
+        assertEquals(1, result.getWatchPlatforms().size());
+        assertEquals("Crunchyroll", result.getWatchPlatforms().get(0).getPlatformName());
 
         verify(mediaRepository).findById(id);
         verify(mediaRepository).save(existingMedia);

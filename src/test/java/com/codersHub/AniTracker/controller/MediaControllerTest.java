@@ -14,12 +14,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-
 import com.codersHub.AniTracker.dto.MediaResponse;
-import com.codersHub.AniTracker.entity.MediaStatus;
 import com.codersHub.AniTracker.entity.MediaType;
+import com.codersHub.AniTracker.entity.WatchPlatform;
 import com.codersHub.AniTracker.dto.MediaRequest;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.mockito.Mockito.*;
@@ -54,25 +54,19 @@ public class MediaControllerTest {
                 .build();
     }
 
-
-
     @Test
     void GetMediaTest() throws Exception {
-        com.codersHub.AniTracker.entity.Media media =
-                new com.codersHub.AniTracker.entity.Media();
-
+        Media media = new Media();
         media.setId("123");
         media.setName("Attack on Titan");
         media.setDescription("Humanity fights against Titans");
         media.setType(MediaType.ANIME);
-        media.setStatus(MediaStatus.COMPLETED);
 
         MediaResponse response = new MediaResponse();
         response.setId("123");
         response.setName("Attack on Titan");
         response.setDescription("Humanity fights against Titans");
         response.setType(MediaType.ANIME);
-        response.setStatus(MediaStatus.COMPLETED);
 
         when(mediaService.GetAllMedia()).thenReturn(List.of(media));
         when(mediaMapper.toMediaResponse(media)).thenReturn(response);
@@ -86,26 +80,22 @@ public class MediaControllerTest {
                 .andExpect(jsonPath("$[0].name").value("Attack on Titan"))
                 .andExpect(jsonPath("$[0].description")
                         .value("Humanity fights against Titans"))
-                .andExpect(jsonPath("$[0].type").value("ANIME"))
-                .andExpect(jsonPath("$[0].status").value("COMPLETED"));
+                .andExpect(jsonPath("$[0].type").value("ANIME"));
     }
 
     @Test
-    void GetMediaByIdTest() throws Exception{
+    void GetMediaByIdTest() throws Exception {
         Media media = new Media();
-
         media.setId("123");
         media.setName("Attack on Titan");
         media.setDescription("Humanity fights against Titans");
         media.setType(MediaType.ANIME);
-        media.setStatus(MediaStatus.COMPLETED);
 
         MediaResponse response = new MediaResponse();
         response.setId("123");
         response.setName("Attack on Titan");
         response.setDescription("Humanity fights against Titans");
         response.setType(MediaType.ANIME);
-        response.setStatus(MediaStatus.COMPLETED);
 
         when(mediaService.getMediaById("123")).thenReturn(media);
         when(mediaMapper.toMediaResponse(media)).thenReturn(response);
@@ -117,12 +107,10 @@ public class MediaControllerTest {
                 .andExpect(jsonPath("$.name").value("Attack on Titan"))
                 .andExpect(jsonPath("$.description")
                         .value("Humanity fights against Titans"))
-                .andExpect(jsonPath("$.type").value("ANIME"))
-                .andExpect(jsonPath("$.status").value("COMPLETED"));
+                .andExpect(jsonPath("$.type").value("ANIME"));
 
         verify(mediaService).getMediaById("123");
     }
-
 
     @Test
     void CreateMediaTest() throws Exception {
@@ -130,21 +118,18 @@ public class MediaControllerTest {
         media.setName("Attack on Titan");
         media.setDescription("Humanity fights against Titans");
         media.setType(MediaType.ANIME);
-        media.setStatus(MediaStatus.COMPLETED);
 
         Media savedMedia = new Media();
         savedMedia.setId("123");
         savedMedia.setName("Attack on Titan");
         savedMedia.setDescription("Humanity fights against Titans");
         savedMedia.setType(MediaType.ANIME);
-        savedMedia.setStatus(MediaStatus.COMPLETED);
 
         MediaResponse response = new MediaResponse();
         response.setId("123");
         response.setName("Attack on Titan");
         response.setDescription("Humanity fights against Titans");
         response.setType(MediaType.ANIME);
-        response.setStatus(MediaStatus.COMPLETED);
 
         when(mediaMapper.toMedia(any(MediaRequest.class)))
                 .thenReturn(media);
@@ -161,8 +146,7 @@ public class MediaControllerTest {
                             {
                                 "name": "Attack on Titan",
                                 "description": "Humanity fights against Titans",
-                                "type": "ANIME",
-                                "status": "COMPLETED"
+                                "type": "ANIME"
                             }
                             """))
                 .andExpect(status().isOk())
@@ -172,14 +156,12 @@ public class MediaControllerTest {
                 .andExpect(jsonPath("$.name").value("Attack on Titan"))
                 .andExpect(jsonPath("$.description")
                         .value("Humanity fights against Titans"))
-                .andExpect(jsonPath("$.type").value("ANIME"))
-                .andExpect(jsonPath("$.status").value("COMPLETED"));
+                .andExpect(jsonPath("$.type").value("ANIME"));
 
         verify(mediaMapper).toMedia(any(MediaRequest.class));
         verify(mediaService).SaveMedia(media);
         verify(mediaMapper).toMediaResponse(savedMedia);
     }
-
 
     @Test
     void UpdateMediaTest() throws Exception {
@@ -187,21 +169,18 @@ public class MediaControllerTest {
         media.setName("Attack on Titan Final Season");
         media.setDescription("The final battle for humanity");
         media.setType(MediaType.ANIME);
-        media.setStatus(MediaStatus.COMPLETED);
 
         Media updatedMedia = new Media();
         updatedMedia.setId("123");
         updatedMedia.setName("Attack on Titan Final Season");
         updatedMedia.setDescription("The final battle for humanity");
         updatedMedia.setType(MediaType.ANIME);
-        updatedMedia.setStatus(MediaStatus.COMPLETED);
 
         MediaResponse response = new MediaResponse();
         response.setId("123");
         response.setName("Attack on Titan Final Season");
         response.setDescription("The final battle for humanity");
         response.setType(MediaType.ANIME);
-        response.setStatus(MediaStatus.COMPLETED);
 
         when(mediaMapper.toMedia(any(MediaRequest.class)))
                 .thenReturn(media);
@@ -218,8 +197,7 @@ public class MediaControllerTest {
                             {
                                 "name": "Attack on Titan Final Season",
                                 "description": "The final battle for humanity",
-                                "type": "ANIME",
-                                "status": "COMPLETED"
+                                "type": "ANIME"
                             }
                             """))
                 .andExpect(status().isOk())
@@ -230,14 +208,12 @@ public class MediaControllerTest {
                         .value("Attack on Titan Final Season"))
                 .andExpect(jsonPath("$.description")
                         .value("The final battle for humanity"))
-                .andExpect(jsonPath("$.type").value("ANIME"))
-                .andExpect(jsonPath("$.status").value("COMPLETED"));
+                .andExpect(jsonPath("$.type").value("ANIME"));
 
         verify(mediaMapper).toMedia(any(MediaRequest.class));
         verify(mediaService).updateMedia("123", media);
         verify(mediaMapper).toMediaResponse(updatedMedia);
     }
-
 
     @Test
     void DeleteMediaTest() throws Exception {
@@ -248,50 +224,11 @@ public class MediaControllerTest {
         verify(mediaService).deleteMedia("123");
     }
 
-
     @Test
     void CreateMediaWithBlankNameTest() throws Exception {
         String requestBody = """
             {
                 "name": "",
-                "description": "Humanity fights against Titans",
-                "type": "ANIME",
-                "status": "COMPLETED"
-            }
-            """;
-
-        mockMvc.perform(post("/api/media")
-                        .contentType("application/json")
-                        .content(requestBody))
-                .andExpect(status().isBadRequest());
-        verifyNoInteractions(mediaService);
-    }
-
-
-    @Test
-    void CreateMediaWithoutTypeTest() throws Exception {
-        String requestBody = """
-            {
-                "name": "Attack on Titan",
-                "description": "Humanity fights against Titans",
-                "status": "COMPLETED"
-            }
-            """;
-
-        mockMvc.perform(post("/api/media")
-                        .contentType("application/json")
-                        .content(requestBody))
-                .andExpect(status().isBadRequest());
-
-        verifyNoInteractions(mediaService);
-    }
-
-
-    @Test
-    void CreateMediaWithoutStatusTest() throws Exception {
-        String requestBody = """
-            {
-                "name": "Attack on Titan",
                 "description": "Humanity fights against Titans",
                 "type": "ANIME"
             }
@@ -301,19 +238,15 @@ public class MediaControllerTest {
                         .contentType("application/json")
                         .content(requestBody))
                 .andExpect(status().isBadRequest());
-
         verifyNoInteractions(mediaService);
     }
 
-
     @Test
-    void CreateMediaWithInvalidTypeTest() throws Exception {
+    void CreateMediaWithoutTypeTest() throws Exception {
         String requestBody = """
             {
                 "name": "Attack on Titan",
-                "description": "Humanity fights against Titans",
-                "type": "BOOK",
-                "status": "COMPLETED"
+                "description": "Humanity fights against Titans"
             }
             """;
 
@@ -325,6 +258,23 @@ public class MediaControllerTest {
         verifyNoInteractions(mediaService);
     }
 
+    @Test
+    void CreateMediaWithInvalidTypeTest() throws Exception {
+        String requestBody = """
+            {
+                "name": "Attack on Titan",
+                "description": "Humanity fights against Titans",
+                "type": "BOOK"
+            }
+            """;
+
+        mockMvc.perform(post("/api/media")
+                        .contentType("application/json")
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(mediaService);
+    }
 
     @Test
     void GetMediaByIdNotFoundTest() throws Exception {
@@ -339,15 +289,13 @@ public class MediaControllerTest {
                 .andExpect(jsonPath("$.message").value("Media not found with id: " + id));
     }
 
-
     @Test
     void CreateMediaWithInvalidTypeReturnsErrorDetailsTest() throws Exception {
         String requestBody = """
             {
                 "name": "Attack on Titan",
                 "description": "Humanity fights against Titans",
-                "type": "BOOK",
-                "status": "COMPLETED"
+                "type": "BOOK"
             }
             """;
 
@@ -388,8 +336,7 @@ public class MediaControllerTest {
             {
                 "name": "Attack on Titan",
                 "description": "Humanity fights against Titans",
-                "type": "ANIME",
-                "status": "COMPLETED"
+                "type": "ANIME"
             }
             """;
 
@@ -415,7 +362,6 @@ public class MediaControllerTest {
             {
                 "name": "Attack on Titan",
                 "type": "ANIME",
-                "status": "COMPLETED",
             }
             """;
 
@@ -427,6 +373,108 @@ public class MediaControllerTest {
                 .andExpect(jsonPath("$.message")
                         .value("Invalid request value"))
                 .andExpect(jsonPath("$.errors.body").exists());
+
+        verifyNoInteractions(mediaService);
+    }
+
+    @Test
+    void CreateMediaWithCatalogDetailsTest() throws Exception {
+        Media media = new Media();
+        Media savedMedia = new Media();
+        savedMedia.setId("456");
+
+        MediaResponse response = new MediaResponse();
+        response.setId("456");
+        response.setName("Vinland Saga");
+        response.setAlternativeTitles(List.of("Vinland Saga Season 1"));
+        response.setDescription("A story of revenge and redemption");
+        response.setType(MediaType.ANIME);
+        response.setGenres(List.of("Action", "Historical"));
+        response.setReleaseDate(LocalDate.of(2019, 7, 8));
+        response.setReleaseYear(2019);
+        response.setTotalEpisodes(24);
+        response.setTotalSeasons(1);
+        response.setRuntimeMinutes(24);
+        response.setWatchPlatforms(List.of(
+                new WatchPlatform("Crunchyroll", "https://www.crunchyroll.com")
+        ));
+
+        when(mediaMapper.toMedia(any(MediaRequest.class))).thenReturn(media);
+        when(mediaService.SaveMedia(media)).thenReturn(savedMedia);
+        when(mediaMapper.toMediaResponse(savedMedia)).thenReturn(response);
+
+        mockMvc.perform(post("/api/media")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                            {
+                                "name": "Vinland Saga",
+                                "alternativeTitles": ["Vinland Saga Season 1"],
+                                "description": "A story of revenge and redemption",
+                                "type": "ANIME",
+                                "genres": ["Action", "Historical"],
+                                "releaseDate": "2019-07-08",
+                                "releaseYear": 2019,
+                                "totalEpisodes": 24,
+                                "totalSeasons": 1,
+                                "runtimeMinutes": 24,
+                                "watchPlatforms": [
+                                    {
+                                        "platformName": "Crunchyroll",
+                                        "url": "https://www.crunchyroll.com"
+                                    }
+                                ]
+                            }
+                            """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("456"))
+                .andExpect(jsonPath("$.name").value("Vinland Saga"))
+                .andExpect(jsonPath("$.genres[0]").value("Action"))
+                .andExpect(jsonPath("$.releaseYear").value(2019))
+                .andExpect(jsonPath("$.totalEpisodes").value(24))
+                .andExpect(jsonPath("$.watchPlatforms[0].platformName").value("Crunchyroll"));
+    }
+
+    @Test
+    void CreateMediaWithInvalidWatchPlatformTest() throws Exception {
+        String requestBody = """
+            {
+                "name": "Vinland Saga",
+                "type": "ANIME",
+                "watchPlatforms": [
+                    {
+                        "platformName": "",
+                        "url": "https://www.crunchyroll.com"
+                    }
+                ]
+            }
+            """;
+
+        mockMvc.perform(post("/api/media")
+                        .contentType("application/json")
+                        .content(requestBody))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Validation failed"));
+
+        verifyNoInteractions(mediaService);
+    }
+
+    @Test
+    void CreateMediaWithInvalidEpisodeCountTest() throws Exception {
+        String requestBody = """
+            {
+                "name": "Vinland Saga",
+                "type": "ANIME",
+                "totalEpisodes": 0
+            }
+            """;
+
+        mockMvc.perform(post("/api/media")
+                        .contentType("application/json")
+                        .content(requestBody))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.errors.totalEpisodes").exists());
 
         verifyNoInteractions(mediaService);
     }
