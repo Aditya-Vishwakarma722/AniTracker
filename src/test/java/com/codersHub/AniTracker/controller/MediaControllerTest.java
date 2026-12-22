@@ -479,4 +479,32 @@ public class MediaControllerTest {
         verifyNoInteractions(mediaService);
     }
 
+    @Test
+    void SearchMediaWithFiltersTest() throws Exception {
+        Media media = new Media();
+        media.setId("456");
+        media.setName("Vinland Saga");
+        media.setType(MediaType.ANIME);
+
+        MediaResponse response = new MediaResponse();
+        response.setId("456");
+        response.setName("Vinland Saga");
+        response.setType(MediaType.ANIME);
+
+        when(mediaService.searchMedia("Vinland", MediaType.ANIME, "Action", 2019, "Crunchyroll", 0, 10))
+                .thenReturn(List.of(media));
+        when(mediaMapper.toMediaResponse(media)).thenReturn(response);
+
+        mockMvc.perform(get("/api/media")
+                        .param("search", "Vinland")
+                        .param("type", "ANIME")
+                        .param("genre", "Action")
+                        .param("releaseYear", "2019")
+                        .param("platform", "Crunchyroll")
+                        .param("page", "0")
+                        .param("size", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Vinland Saga"));
+    }
+
 }

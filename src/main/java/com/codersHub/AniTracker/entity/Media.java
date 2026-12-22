@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,6 +21,7 @@ public class Media {
     private String id;
 
     @NotBlank(message = "Name is Required!")
+    @Indexed
     private String name;
 
     private List<String> alternativeTitles;
@@ -27,8 +29,10 @@ public class Media {
     private String description;
 
     @NotNull(message = "Media Type should not be Null!")
+    @Indexed
     private MediaType type;
 
+    @Indexed
     private List<String> genres;
 
     private LocalDate releaseDate;

@@ -3,6 +3,7 @@ package com.codersHub.AniTracker.controller;
 import com.codersHub.AniTracker.dto.MediaRequest;
 import com.codersHub.AniTracker.dto.MediaResponse;
 import com.codersHub.AniTracker.entity.Media;
+import com.codersHub.AniTracker.entity.MediaType;
 import com.codersHub.AniTracker.service.MediaService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -30,11 +31,27 @@ public class MediaController {
     }
 
     @GetMapping
-    public List<MediaResponse> getMedia(){
-        List<Media> medialist = mediaService.GetAllMedia();
+    public List<MediaResponse> getMedia(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) MediaType type,
+            @RequestParam(required = false) String genre,
+            @RequestParam(required = false) Integer releaseYear,
+            @RequestParam(required = false) String platform,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size) {
+        boolean hasFilterOrPagination = search != null
+                || type != null
+                || genre != null
+                || releaseYear != null
+                || platform != null
+                || page != null
+                || size != null;
 
-        return medialist.stream().map(media -> mediaMapper.toMediaResponse(media)).toList();
+        List<Media> mediaList = hasFilterOrPagination
+                ? mediaService.searchMedia(search, type, genre, releaseYear, platform, page, size)
+                : mediaService.GetAllMedia();
 
+        return mediaList.stream().map(mediaMapper::toMediaResponse).toList();
     }
 
     @GetMapping("/{id}")

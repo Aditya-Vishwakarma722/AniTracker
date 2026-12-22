@@ -6,9 +6,12 @@ import com.codersHub.AniTracker.exception.ResourceNotFoundException;
 import com.codersHub.AniTracker.repository.MediaRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Query;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -21,6 +24,9 @@ class MediaServiceTest {
 
     @Mock
     private MediaRepository mediaRepository;
+
+    @Mock
+    private MongoTemplate mongoTemplate;
 
     @InjectMocks
     private MediaService mediaService;
@@ -190,5 +196,28 @@ class MediaServiceTest {
 
         verify(mediaRepository).existsById(id);
         verify(mediaRepository,never()).deleteById(id);
+    }
+
+    @Test
+    void searchMediaAppliesFiltersAndPagination() {
+        Media media = new Media();
+        media.setName("Vinland Saga");
+        media.setType(MediaType.ANIME);
+
+        when(mongoTemplate.find(any(Query.class), eq(Media.class)))
+                .thenReturn(List.of(media));
+
+        List<Media> results = mediaService.searchMedia(
+                "Vinland", MediaType.ANIME, "Action", 2019, "Crunchyroll", 1, 10);
+
+        assertEquals(1, results.size());
+        assertEquals("Vinland Saga", results.get(0).getName());
+
+        ArgumentCaptor<Query> queryCaptor = ArgumentCaptor.forClass(Query.class);
+        verify(mongoTemplate).find(queryCaptor.capture(), eq(Media.class));
+        Query captured = queryCaptor.getValue();
+        assertEquals(10, captured.getLimit());
+        assertEquals(10L, captured.getSkip());
+        assertTrue(captured.getQueryObject().containsKey("$and"));
     }
 }

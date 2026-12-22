@@ -1,19 +1,32 @@
 package com.codersHub.AniTracker.service;
 
 import com.codersHub.AniTracker.entity.Media;
+import com.codersHub.AniTracker.entity.MediaType;
 import com.codersHub.AniTracker.exception.ResourceNotFoundException;
 import com.codersHub.AniTracker.repository.MediaRepository;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 @Service
 public class MediaService {
 
-    private final MediaRepository mediaRepository;
+    private static final int DEFAULT_PAGE = 0;
+    private static final int DEFAULT_SIZE = 20;
+    private static final int MAX_SIZE = 100;
 
-    public MediaService(MediaRepository mediaRepository) {
+    private final MediaRepository mediaRepository;
+    private final MongoTemplate mongoTemplate;
+
+    public MediaService(MediaRepository mediaRepository, MongoTemplate mongoTemplate) {
         this.mediaRepository = mediaRepository;
+        this.mongoTemplate = mongoTemplate;
     }
 
     //SAVE MEDIA
@@ -23,6 +36,50 @@ public class MediaService {
 
     //GET ALL MEDIA
     public List<Media> GetAllMedia() { return mediaRepository.findAll(); }
+
+    //SEARCH & FILTER MEDIA
+    public List<Media> searchMedia(
+            String search,
+            MediaType type,
+            String genre,
+            Integer releaseYear,
+            String platform,
+            Integer page,
+            Integer size) {
+        List<Criteria> filters = new ArrayList<>();
+
+        if (search != null && !search.isBlank()) {
+            String escaped = Pattern.quote(search.trim());
+            filters.add(new Criteria().orOperator(
+                    Criteria.where("name").regex(escaped, "i"),
+                    Criteria.where("alternativeTitles").regex(escaped, "i")));
+        }
+        if (type != null) {
+            filters.add(Criteria.where("type").is(type));
+        }
+        if (genre != null && !genre.isBlank()) {
+            String escapedGenre = "^" + Pattern.quote(genre.trim()) + "$";
+            filters.add(Criteria.where("genres").regex(escapedGenre, "i"));
+        }
+        if (releaseYear != null) {
+            filters.add(Criteria.where("releaseYear").is(releaseYear));
+        }
+        if (platform != null && !platform.isBlank()) {
+            String escapedPlatform = "^" + Pattern.quote(platform.trim()) + "$";
+            filters.add(Criteria.where("watchPlatforms.platformName").regex(escapedPlatform, "i"));
+        }
+
+        Query query = new Query();
+        if (!filters.isEmpty()) {
+            query.addCriteria(new Criteria().andOperator(filters));
+        }
+
+        int safePage = (page != null && page >= 0) ? page : DEFAULT_PAGE;
+        int safeSize = (size != null && size > 0) ? Math.min(size, MAX_SIZE) : DEFAULT_SIZE;
+        query.with(PageRequest.of(safePage, safeSize));
+
+        return mongoTemplate.find(query, Media.class);
+    }
 
     //GET MEDIA BY ID
     public Media getMediaById(String id){ return mediaRepository.findById(id)
