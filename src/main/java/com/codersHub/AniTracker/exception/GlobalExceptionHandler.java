@@ -80,6 +80,20 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(401).body(response);
     }
 
+    // Bad request arguments: Domain rule violations (e.g., episodesWatched exceeding totalEpisodes) return 400 Bad Request.
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalArgumentException(
+            IllegalArgumentException exception) {
+
+        ErrorResponse response = new ErrorResponse(
+                400,
+                exception.getMessage(),
+                null
+        );
+
+        return ResponseEntity.badRequest().body(response);
+    }
+
 
 
 
