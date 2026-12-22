@@ -3,6 +3,8 @@ package com.codersHub.AniTracker;
 import com.codersHub.AniTracker.dto.MediaResponse;
 import com.codersHub.AniTracker.entity.Media;
 import com.codersHub.AniTracker.repository.MediaRepository;
+import com.codersHub.AniTracker.security.JwtService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,10 +17,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 
 @SpringBootTest
@@ -34,6 +32,16 @@ class MediaIntegrationTest {
     @Autowired
     private MediaRepository mediaRepository;
 
+    @Autowired
+    private JwtService jwtService;
+
+    private String authHeader;
+
+    @BeforeEach
+    void setUp() {
+        authHeader = "Bearer " + jwtService.generateToken("integration-test-user", "test@example.com");
+    }
+
     @Test
     void createMediaIntegrationTest() throws Exception {
         String requestBody = """
@@ -45,6 +53,7 @@ class MediaIntegrationTest {
                 """;
 
         String responseBody = mockMvc.perform(post("/api/media")
+                        .header("Authorization", authHeader)
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isOk())
@@ -83,6 +92,7 @@ class MediaIntegrationTest {
             """;
 
         String responseBody = mockMvc.perform(post("/api/media")
+                        .header("Authorization", authHeader)
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isOk())
@@ -119,6 +129,7 @@ class MediaIntegrationTest {
             """;
 
         String responseBody = mockMvc.perform(post("/api/media")
+                        .header("Authorization", authHeader)
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isOk())
@@ -155,6 +166,7 @@ class MediaIntegrationTest {
             """;
 
         String responseBody = mockMvc.perform(post("/api/media")
+                        .header("Authorization", authHeader)
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isOk())
@@ -175,6 +187,7 @@ class MediaIntegrationTest {
                 """;
 
             mockMvc.perform(put("/api/media/" + createdMedia.getId())
+                            .header("Authorization", authHeader)
                             .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                             .content(updateBody))
                     .andExpect(status().isOk())
@@ -194,7 +207,6 @@ class MediaIntegrationTest {
     }
 
 
-
     @Test
     void deleteMediaIntegrationTest() throws Exception {
 
@@ -207,6 +219,7 @@ class MediaIntegrationTest {
             """;
 
         String responseBody = mockMvc.perform(post("/api/media")
+                        .header("Authorization", authHeader)
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isOk())
@@ -219,7 +232,8 @@ class MediaIntegrationTest {
 
         String mediaId = createdMedia.getId();
 
-        mockMvc.perform(delete("/api/media/" + mediaId))
+        mockMvc.perform(delete("/api/media/" + mediaId)
+                        .header("Authorization", authHeader))
                 .andExpect(status().isNoContent());
 
         assertTrue(mediaRepository.findById(mediaId).isEmpty());
@@ -252,6 +266,7 @@ class MediaIntegrationTest {
             """;
 
         mockMvc.perform(post("/api/media")
+                        .header("Authorization", authHeader)
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isBadRequest());
@@ -268,6 +283,7 @@ class MediaIntegrationTest {
             """;
 
         mockMvc.perform(post("/api/media")
+                        .header("Authorization", authHeader)
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isBadRequest());
@@ -284,6 +300,7 @@ class MediaIntegrationTest {
             """;
 
         mockMvc.perform(post("/api/media")
+                        .header("Authorization", authHeader)
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isBadRequest());
@@ -302,6 +319,7 @@ class MediaIntegrationTest {
         """;
 
         mockMvc.perform(put("/api/media/" + nonExistentId)
+                        .header("Authorization", authHeader)
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isNotFound());
@@ -311,7 +329,8 @@ class MediaIntegrationTest {
     void deleteNonExistentMediaIntegrationTest() throws Exception {
         String nonExistentId = "000000000000000000000000";
 
-        mockMvc.perform(delete("/api/media/" + nonExistentId))
+        mockMvc.perform(delete("/api/media/" + nonExistentId)
+                        .header("Authorization", authHeader))
                 .andExpect(status().isNotFound());
     }
 
@@ -325,6 +344,7 @@ class MediaIntegrationTest {
             """;
 
         mockMvc.perform(post("/api/media")
+                        .header("Authorization", authHeader)
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content(invalidJson))
                 .andExpect(status().isBadRequest());

@@ -66,6 +66,20 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(409).body(response);
     }
 
+    // Unauthorized: Invalid credentials or missing/invalid authentication return 401 Unauthorized.
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<ErrorResponse> handleUnauthorizedException(
+            UnauthorizedException exception) {
+
+        ErrorResponse response = new ErrorResponse(
+                401,
+                exception.getMessage(),
+                null
+        );
+
+        return ResponseEntity.status(401).body(response);
+    }
+
 
 
 
