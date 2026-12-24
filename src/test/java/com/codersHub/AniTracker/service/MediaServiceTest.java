@@ -4,6 +4,7 @@ import com.codersHub.AniTracker.entity.MediaType;
 import com.codersHub.AniTracker.entity.WatchPlatform;
 import com.codersHub.AniTracker.exception.ResourceNotFoundException;
 import com.codersHub.AniTracker.repository.MediaRepository;
+import com.codersHub.AniTracker.repository.UserMediaRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -27,6 +28,9 @@ class MediaServiceTest {
 
     @Mock
     private MongoTemplate mongoTemplate;
+
+    @Mock
+    private UserMediaRepository userMediaRepository;
 
     @InjectMocks
     private MediaService mediaService;
@@ -182,6 +186,7 @@ class MediaServiceTest {
         mediaService.deleteMedia(id);
 
         verify(mediaRepository).existsById(id);
+        verify(userMediaRepository).deleteByMediaId(id);
         verify(mediaRepository).deleteById(id);
     }
 
@@ -195,6 +200,7 @@ class MediaServiceTest {
         );
 
         verify(mediaRepository).existsById(id);
+        verify(userMediaRepository, never()).deleteByMediaId(id);
         verify(mediaRepository,never()).deleteById(id);
     }
 

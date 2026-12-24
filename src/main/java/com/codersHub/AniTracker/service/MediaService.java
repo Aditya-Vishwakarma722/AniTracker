@@ -4,6 +4,7 @@ import com.codersHub.AniTracker.entity.Media;
 import com.codersHub.AniTracker.entity.MediaType;
 import com.codersHub.AniTracker.exception.ResourceNotFoundException;
 import com.codersHub.AniTracker.repository.MediaRepository;
+import com.codersHub.AniTracker.repository.UserMediaRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -23,10 +24,15 @@ public class MediaService {
 
     private final MediaRepository mediaRepository;
     private final MongoTemplate mongoTemplate;
+    private final UserMediaRepository userMediaRepository;
 
-    public MediaService(MediaRepository mediaRepository, MongoTemplate mongoTemplate) {
+    public MediaService(
+            MediaRepository mediaRepository,
+            MongoTemplate mongoTemplate,
+            UserMediaRepository userMediaRepository) {
         this.mediaRepository = mediaRepository;
         this.mongoTemplate = mongoTemplate;
+        this.userMediaRepository = userMediaRepository;
     }
 
     //SAVE MEDIA
@@ -121,6 +127,7 @@ public class MediaService {
                     "Media not found with id: " + id
             );
         }
+        userMediaRepository.deleteByMediaId(id);
         mediaRepository.deleteById(id);
     }
 

@@ -13,4 +13,6 @@ public interface UserMediaRepository extends MongoRepository<UserMedia, String> 
     Optional<UserMedia> findByUserIdAndMediaId(String userId, String mediaId);
 
     boolean existsByUserIdAndMediaId(String userId, String mediaId);
+
+    void deleteByMediaId(String mediaId);
 }
