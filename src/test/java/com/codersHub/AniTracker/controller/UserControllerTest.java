@@ -1,6 +1,7 @@
 package com.codersHub.AniTracker.controller;
 
 import com.codersHub.AniTracker.dto.ProfileSummaryResponse;
+import com.codersHub.AniTracker.dto.ProfileUpdateRequest;
 import com.codersHub.AniTracker.dto.UserProfileResponse;
 import com.codersHub.AniTracker.entity.MediaStatus;
 import com.codersHub.AniTracker.entity.MediaType;
@@ -21,8 +22,12 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -61,9 +66,31 @@ class UserControllerTest {
     }
 
     @Test
+    void updateProfileReturnsOk() throws Exception {
+        UserProfileResponse response = new UserProfileResponse(
+                "u1", "zoro", "luffy@example.com", List.of("Action", "Historical"), Instant.now());
+
+        when(userService.updateProfile(eq("u1"), any(ProfileUpdateRequest.class))).thenReturn(response);
+
+        mockMvc.perform(put("/api/profile")
+                        .principal(auth)
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                            {
+                                "username": "zoro",
+                                "preferredGenres": ["Action", "Historical"]
+                            }
+                            """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("zoro"))
+                .andExpect(jsonPath("$.preferredGenres[1]").value("Historical"));
+    }
+
+    @Test
     void getSummaryReturnsOk() throws Exception {
         ProfileSummaryResponse summary = new ProfileSummaryResponse(
                 2,
+                36,
                 Map.of(MediaType.ANIME, 2L),
                 Map.of(MediaStatus.COMPLETED, 2L));
 
@@ -72,6 +99,7 @@ class UserControllerTest {
         mockMvc.perform(get("/api/profile/summary").principal(auth))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalEntries").value(2))
+                .andExpect(jsonPath("$.totalEpisodesWatched").value(36))
                 .andExpect(jsonPath("$.countsByType.ANIME").value(2))
                 .andExpect(jsonPath("$.countsByStatus.COMPLETED").value(2));
     }

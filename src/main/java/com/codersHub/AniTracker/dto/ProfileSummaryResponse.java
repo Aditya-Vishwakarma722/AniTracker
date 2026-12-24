@@ -16,6 +16,7 @@ import java.util.Map;
 public class ProfileSummaryResponse {
 
     private long totalEntries;
+    private long totalEpisodesWatched;
     private Map<MediaType, Long> countsByType;
     private Map<MediaStatus, Long> countsByStatus;
 }
